@@ -15,7 +15,7 @@
 
 VOID  stm32_fx_nand_flash_driver(FX_MEDIA *media_ptr)
 {
-  UINT status;
+  UINT status = LX_SUCCESS;
   ULONG logical_sector;
 
   /* Retrieve the NAND flash driver context from the media control block */

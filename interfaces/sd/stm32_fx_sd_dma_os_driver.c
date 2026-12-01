@@ -29,7 +29,7 @@ static UINT stm32_fx_get_card_state(hal_sd_handle_t *sd_handle, ULONG max_timeou
 
 VOID  stm32_fx_sd_dma_os_driver(FX_MEDIA *media_ptr)
 {
-  UINT status;
+  UINT status = FX_SUCCESS;
   ULONG partition_start;
   ULONG partition_size;
 
@@ -345,6 +345,17 @@ static UINT sd_read_data(FX_MEDIA *media_ptr, STM32_FX_SD_DRIVER_CONTEXT *ctx, U
   {
     read_addr = media_ptr->fx_media_driver_buffer;
 
+    /* Invalidate the receive buffer's D-cache lines before starting DMA to prevent
+         dirty cache-line eviction from overwriting incoming data, preserving data
+         integrity across successive transfers.
+      */
+#if defined (__DCACHE_PRESENT) && (__DCACHE_PRESENT == 1U)
+    if (ctx->flags & FX_SD_FLAG_CACHE_MAINTENANCE)
+    {
+      SCB_InvalidateDCache_by_Addr((uint32_t *)ctx->scratch_buffer, media_ptr->fx_media_bytes_per_sector);
+    }
+    #endif /* __DCACHE_PRESENT */
+
     /* Read one sector at a time into the scratch buffer then copy into the user buffer. */
     for (i = 0; i < num_sectors; i++)
     {
@@ -377,6 +388,16 @@ static UINT sd_read_data(FX_MEDIA *media_ptr, STM32_FX_SD_DRIVER_CONTEXT *ctx, U
   }
   else
   {
+    /* Invalidate the receive buffer's D-cache lines before starting DMA to prevent
+         dirty cache-line eviction from overwriting incoming data, preserving data
+         integrity across successive transfers.
+      */
+#if defined (__DCACHE_PRESENT) && (__DCACHE_PRESENT == 1U)
+    if (ctx->flags & FX_SD_FLAG_CACHE_MAINTENANCE)
+    {
+      SCB_InvalidateDCache_by_Addr((uint32_t *)media_ptr->fx_media_driver_buffer, num_sectors * media_ptr->fx_media_bytes_per_sector);
+    }
+#endif /* __DCACHE_PRESENT */
     status = HAL_SD_ReadBlocks_DMA(sd_handle, media_ptr->fx_media_driver_buffer, (uint32_t)start_addr, num_sectors);
 
     if (status != HAL_OK)
@@ -526,4 +547,3 @@ void HAL_SD_XferCpltCallback(hal_sd_handle_t *hsd, hal_sd_event_cb_t cb_event)
     xSemaphoreGiveFromISR(sd_context->sd_tx_cplt_semaphore.semaphore_handle, NULL);
   }
 }
-

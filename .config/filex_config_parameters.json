@@ -21,7 +21,7 @@
             "version": {
               "title": "FileX version",
               "type": "string",
-              "default": "6.5.1",
+              "default": "6.5.2",
               "actions": [
                 {
                   "type": "disable",

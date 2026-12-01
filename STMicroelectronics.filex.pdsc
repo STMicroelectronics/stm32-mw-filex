@@ -7,6 +7,14 @@
       <stm32:pack type="MW" friendlyName="filex" shortDesc="FileX Middleware">
         <relocation-info parent="middleware" layer="" element=""/>
         <compatibility>
+          <release version="2.3.0">
+            <applicable-schema schemaType="sw-configuration" schemaVersion="3.8.0"/>
+            <applicable-api-group apiType="codegen-getters">
+              <applicable-api apiType="EnvVarAPI" apiVersion="1.0.0"/>
+              <applicable-api apiType="SWConfigurationAPI" apiVersion="1.11.0"/>
+              <applicable-api apiType="SWProjectAPI" apiVersion="1.0.0"/>
+            </applicable-api-group>
+          </release>
           <release version="2.2.0">
             <applicable-schema schemaType="sw-configuration" schemaVersion="3.8.0"/>
             <applicable-api-group apiType="codegen-getters">
@@ -41,6 +49,14 @@
   <url>https://developer.st.com/st-pack-server/api/v1/pack/</url>
   <license>LICENSE.md</license>
   <releases>
+    <release date="2026-10-26" version="2.3.0">
+      FileX pack version based on the 6.5.2 Release
+      ## Main changes
+       * Release of FileX SW Pack update:
+         * Migrate FileX from version 6.5.1 to 6.5.2.
+         * Fix cache issues in SD and MMC FileX interfaces.
+         * Bug fixing.
+    </release>
     <release date="2026-08-24" version="2.2.0">
       FileX pack version based on the 6.5.1 Release
       ## Main changes
@@ -128,13 +144,6 @@
         <command host="win">.config/gen_code.bat</command>
         <command host="linux">.config/gen_code.sh</command>
         <command host="mac">.config/gen_code.sh</command>
-        <!-- $S = Device Family Pack base folder -->
-        <argument>$S</argument>
-        <!-- D = Device (Dname/Dvariant as configured by environment) -->
-        <argument>$D</argument>
-        <!-- Project path and project name (as configured by environment) -->
-        <argument>$P</argument>
-        <argument>#P</argument>
         <!-- #name of the gpdsc template contained in this PACK and aligned with GPDSC name-->
         <argument>STMicroelectronics.filex.gpdsc.hbs</argument>
         <!-- passing the generator name-->
@@ -149,7 +158,7 @@
     </generator>
   </generators>
   <components>
-    <component Cclass="File System" Cgroup="FileX" Csub="Core" Cversion="6.5.1" maxInstances="1">
+    <component Cclass="File System" Cgroup="FileX" Csub="Core" Cversion="6.5.2" maxInstances="1">
       <description>FileX core component</description>
       <files>
         <!-- common files -->
@@ -359,14 +368,14 @@
         <file category="include" name="ports/freertos/inc/" condition="filex freertos condition"/>
       </files>
     </component>
-    <component Cclass="File System" Cgroup="FileX" Csub="No_OS" Cversion="6.5.1">
+    <component Cclass="File System" Cgroup="FileX" Csub="No_OS" Cversion="6.5.2">
       <description>FileX Standalone Mode </description>
       <files>
         <!-- case of standalone mode -->
         <file category="include" name="ports/generic/inc/"/>
       </files>
     </component>
-    <component Cclass="File System" Cgroup="FileX" Csub="Fault Tolerance Support" condition="USE FAULT TOLERANCE ENV" Cversion="6.5.1" maxInstances="1">
+    <component Cclass="File System" Cgroup="FileX" Csub="Fault Tolerance Support" condition="USE FAULT TOLERANCE ENV" Cversion="6.5.2" maxInstances="1">
       <description>Fault tolerance support component</description>
       <files>
         <!-- common files -->
@@ -399,7 +408,7 @@
         <file category="include" name="interfaces/sd/"/>
       </files>
     </component>
-    <component Cclass="File System" Cgroup="FileX" Csub="sd_dma_os_itf" condition="USE SD DMA OS ENV" Cversion="6.5.1" maxInstances="1">
+    <component Cclass="File System" Cgroup="FileX" Csub="sd_dma_os_itf" condition="USE SD DMA OS ENV" Cversion="6.5.2" maxInstances="1">
       <description>SD DMA OS interface component</description>
       <files>
         <file category="source" name="interfaces/sd/stm32_fx_sd_dma_os_driver.c" condition="filex freertos condition"/>
@@ -407,7 +416,7 @@
         <file category="include" name="interfaces/sd/"/>
       </files>
     </component>
-    <component Cclass="File System" Cgroup="FileX" Csub="sd_dma_no_os_itf" condition="USE SD DMA NO OS ENV" Cversion="6.5.1" maxInstances="1">
+    <component Cclass="File System" Cgroup="FileX" Csub="sd_dma_no_os_itf" condition="USE SD DMA NO OS ENV" Cversion="6.5.2" maxInstances="1">
       <description>SD DMA NO OS interface component</description>
       <files>
         <file category="source" name="interfaces/sd/stm32_fx_sd_dma_no_os_driver.c" condition="filex standalone condition"/>
@@ -439,7 +448,7 @@
         <file category="include" name="interfaces/mmc/"/>
       </files>
     </component>
-    <component Cclass="File System" Cgroup="FileX" Csub="mmc_dma_os_itf" condition="USE MMC DMA OS ENV" Cversion="6.5.1" maxInstances="1">
+    <component Cclass="File System" Cgroup="FileX" Csub="mmc_dma_os_itf" condition="USE MMC DMA OS ENV" Cversion="6.5.2" maxInstances="1">
       <description>MMC DMA OS interface component</description>
       <files>
         <file category="source" name="interfaces/mmc/stm32_fx_mmc_dma_os_driver.c"/>
@@ -447,7 +456,7 @@
         <file category="include" name="interfaces/mmc/"/>
       </files>
     </component>
-    <component Cclass="File System" Cgroup="FileX" Csub="mmc_dma_no_os_itf" condition="USE MMC DMA NO OS ENV" Cversion="6.5.1" maxInstances="1">
+    <component Cclass="File System" Cgroup="FileX" Csub="mmc_dma_no_os_itf" condition="USE MMC DMA NO OS ENV" Cversion="6.5.2" maxInstances="1">
       <description>MMC DMA NO OS interface component</description>
       <files>
         <file category="source" name="interfaces/mmc/stm32_fx_mmc_dma_no_os_driver.c"/>
@@ -463,7 +472,7 @@
       </files>
     </component>
     <!-- START: STMicroelectronics MW FileX CODE GEN -->
-    <component generator="filex_mx2codegen" Cclass="File System" Cgroup="STM32CubeMX2 Config" Csub="FileX" condition="FX Core Condition" Cversion="2.2.0">
+    <component generator="filex_mx2codegen" Cclass="File System" Cgroup="STM32CubeMX2 Config" Csub="FileX" condition="FX Core Condition" Cversion="2.2.1">
       <description>STMicroelectronics: STM32Cube Configuration Code Generation for FileX</description>
       <environments>
         <environment name="STM32Cube">

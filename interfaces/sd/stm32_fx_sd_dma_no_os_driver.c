@@ -30,7 +30,7 @@ static UINT wait_for_dma_completion(volatile UINT *transfer_complete , ULONG tim
 
 VOID  stm32_fx_sd_dma_no_os_driver(FX_MEDIA *media_ptr)
 {
-  UINT status;
+  UINT status = FX_SUCCESS;
   ULONG partition_start;
   ULONG partition_size;
 
@@ -338,6 +338,17 @@ static UINT sd_read_data(FX_MEDIA *media_ptr, STM32_FX_SD_DRIVER_CONTEXT *ctx, U
     {
       ctx->sd_rx_cplt = 0;
 
+      /* Invalidate the receive buffer's D-cache lines before starting DMA to prevent
+         dirty cache-line eviction from overwriting incoming data, preserving data
+         integrity across successive transfers.
+       */
+#if defined (__DCACHE_PRESENT) && (__DCACHE_PRESENT == 1U)
+      if (ctx->flags & FX_SD_FLAG_CACHE_MAINTENANCE)
+      {
+        SCB_InvalidateDCache_by_Addr((uint32_t *)ctx->scratch_buffer, media_ptr->fx_media_bytes_per_sector);
+      }
+#endif /* __DCACHE_PRESENT */
+
       status = HAL_SD_ReadBlocks_DMA(sd_handle, (uint8_t *)ctx->scratch_buffer, (uint32_t)(start_addr + i), 1);
 
       if (status != HAL_OK)
@@ -368,6 +379,17 @@ static UINT sd_read_data(FX_MEDIA *media_ptr, STM32_FX_SD_DRIVER_CONTEXT *ctx, U
   else
   {
     ctx->sd_rx_cplt = 0;
+
+    /* Invalidate the receive buffer's D-cache lines before starting DMA to prevent
+         dirty cache-line eviction from overwriting incoming data, preserving data
+         integrity across successive transfers.
+      */
+#if defined (__DCACHE_PRESENT) && (__DCACHE_PRESENT == 1U)
+    if (ctx->flags & FX_SD_FLAG_CACHE_MAINTENANCE)
+    {
+      SCB_InvalidateDCache_by_Addr((uint32_t *)media_ptr->fx_media_driver_buffer, num_sectors * media_ptr->fx_media_bytes_per_sector);
+    }
+#endif /* __DCACHE_PRESENT */
     status = HAL_SD_ReadBlocks_DMA(sd_handle, media_ptr->fx_media_driver_buffer, (uint32_t)start_addr, num_sectors);
 
     if (status != HAL_OK)

@@ -27,7 +27,7 @@
 /*  PORT SPECIFIC C INFORMATION                            RELEASE        */
 /*                                                                        */
 /*    fx_port.h                                            Generic        */
-/*                                                           6.3.0        */
+/*                                                     6.5.2.202603       */
 /*                                                                        */
 /*  AUTHOR                                                                */
 /*                                                                        */
@@ -185,7 +185,7 @@ typedef unsigned long long                      ULONG64;
 
 #ifdef FX_SYSTEM_INIT
 CHAR                            _fx_version_id[] =
-  "Copyright (c) 2024 Microsoft Corporation  *  FileX Generic Version 6.4.1 *";
+   "Copyright (c) 2024 Microsoft Corporation  *  FileX Generic Version 6.5.2 *";
 #else
 extern  CHAR                    _fx_version_id[];
 #endif

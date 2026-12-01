@@ -14,7 +14,7 @@
 #include "stm32_fx_nor_flash_driver.h"
 VOID stm32_fx_nor_flash_driver(FX_MEDIA *media_ptr)
 {
-  UINT status;
+  UINT status = LX_SUCCESS;
   STM32_FX_NOR_FLASH_DRIVER_CONTEXT *nor_flash_context = (STM32_FX_NOR_FLASH_DRIVER_CONTEXT *)media_ptr->fx_media_driver_info;
 
   /* Process the driver request specified in the media control block.  */

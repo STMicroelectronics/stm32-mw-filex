@@ -73,7 +73,8 @@ extern   "C" {
 
 #define FILEX_MAJOR_VERSION     6
 #define FILEX_MINOR_VERSION     5
-#define FILEX_PATCH_VERSION     1
+#define FILEX_PATCH_VERSION     2
+#define FILEX_BUILD_VERSION     202603
 
 /* Define the following symbols for backward compatibility */
 #define EL_PRODUCT_FILEX

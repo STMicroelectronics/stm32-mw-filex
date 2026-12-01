@@ -28,12 +28,12 @@
 {{assign 'used_components_freertos' (@root.SWProjectAPI.getUsedComponents 'asObject' cgroup="FreeRTOS")~}}
 {{assign 'used_components_hal' (@root.SWProjectAPI.getUsedComponents 'asObject' cgroup="STM32 HAL")~}}
 {{#with filex_cxt.core.basic.filex_core}}
-    {{#if (eq fx_standalone 'No_OS')}}
-      {{assign 'No_OS_Mode' true~}}
-    {{/if}}
-    {{#if (eq fx_standalone 'FreeRTOS')}}
-      {{assign 'FreeRTOS_Mode' true~}}
-    {{/if}}
+{{#if (eq fx_standalone 'No_OS')}}
+{{assign 'No_OS_Mode' true~}}
+{{/if}}
+{{#if (eq fx_standalone 'FreeRTOS')}}
+{{assign 'FreeRTOS_Mode' true~}}
+{{/if}}
 {{/with}}
 
 /* Includes ------------------------------------------------------------------*/
@@ -167,21 +167,21 @@ VOID *mx_filex_driver_{{i}}_get_ctx(VOID)
   {{#if (eq interface_mode "POLLING")}}
   mx_stm32_fx_mmc_ctx_{{i}}.flags = FX_MMC_FLAG_NONE;
   {{else if (or (eq interface_mode "DMA_OS") (eq interface_mode "DMA_NO_OS"))}}
-    {{#if (and filex_mmc_flag_cache_maintenance filex_mmc_flag_scratch_buffer)}}
+  {{#if (and filex_mmc_flag_cache_maintenance filex_mmc_flag_scratch_buffer)}}
   mx_stm32_fx_mmc_ctx_{{i}}.flags = FX_MMC_FLAG_ALL;
-    {{else if filex_mmc_flag_cache_maintenance}}
+  {{else if filex_mmc_flag_cache_maintenance}}
   mx_stm32_fx_mmc_ctx_{{i}}.flags = FX_MMC_FLAG_CACHE_MAINTENANCE;
-    {{else if filex_mmc_flag_scratch_buffer}}
+  {{else if filex_mmc_flag_scratch_buffer}}
   mx_stm32_fx_mmc_ctx_{{i}}.flags = FX_MMC_FLAG_SCRATCH_BUFFER;
-  mx_stm32_fx_sd_ctx_{{i}}.scratch_buffer = scratch_buffer_{{i}};
-  mx_stm32_fx_sd_ctx_{{i}}.scratch_buffer_size = SD_SCRATCH_BUFFER_SIZE_{{i}};
-    {{else}}
-  mx_stm32_fx_mmc_ctx_{{i}}.flags = FX_MMC_FLAG_NONE;
-    {{/if}}
+  mx_stm32_fx_mmc_ctx_{{i}}.scratch_buffer = scratch_buffer_{{i}};
+  mx_stm32_fx_mmc_ctx_{{i}}.scratch_buffer_size = SD_SCRATCH_BUFFER_SIZE_{{i}};
   {{else}}
   mx_stm32_fx_mmc_ctx_{{i}}.flags = FX_MMC_FLAG_NONE;
-  {{/if}}
-    {{#if (eq ../resources_allocation.hw_selection.selection "SDMMC1")}}
+{{/if}}
+  {{else}}
+  mx_stm32_fx_mmc_ctx_{{i}}.flags = FX_MMC_FLAG_NONE;
+{{/if}}
+  {{#if (eq ../resources_allocation.hw_selection.selection "SDMMC1")}}
   mx_stm32_fx_mmc_ctx_{{i}}.mmc_handle = mx_sdmmc1_mmc_gethandle();
   {{/if}}
   {{#if (eq ../resources_allocation.hw_selection.selection "SDMMC2")}}
@@ -352,19 +352,19 @@ MX_FILEX_MEDIA_FORMAT_CONFIG *mx_filex_driver_{{i}}_get_media_format_config(VOID
   media_{{i}}_format_cfg.bytes_per_sector    = LX_NOR_SECTOR_SIZE * sizeof(ULONG);
   {{else if (eq interface_type "NAND_ITF")}}
   media_{{i}}_format_cfg.bytes_per_sector    = LX_NAND_FLASH_0_SECTOR_SIZE;
-  {{else}}
-  media_{{i}}_format_cfg.bytes_per_sector    = {{applicative.more.filex_sector_size}};
-  {{/if}}
+{{/if}}
   {{#if (eq interface_type "SD_ITF")}}
   hal_sd_card_info_t CardInfo;
   HAL_SD_GetCardInfo(mx_stm32_fx_sd_ctx_{{i}}.sd_handle, &CardInfo);
   media_{{i}}_format_cfg.total_sectors       = CardInfo.blk_nbr;
+  media_{{i}}_format_cfg.bytes_per_sector    = {{applicative.more.filex_sector_size}};
   {{else if (eq interface_type "MMC_ITF")}}
   hal_mmc_card_info_t CardInfo;
   HAL_MMC_GetCardInfo(mx_stm32_fx_mmc_ctx_{{i}}.mmc_handle, &CardInfo);
   media_{{i}}_format_cfg.total_sectors       = ((uint64_t)CardInfo.block_nbr * (uint64_t)CardInfo.block_size_byte) / 512;
+  media_{{i}}_format_cfg.bytes_per_sector    = {{applicative.more.filex_sector_size}};
   {{else if (eq interface_type "NOR_ITF")}}
-  media_{{i}}_format_cfg.total_sectors       = LX_NOR_FLASH_0_SIZE / LX_NOR_SECTOR_SIZE * sizeof(ULONG);
+  media_{{i}}_format_cfg.total_sectors       = LX_NOR_FLASH_0_SIZE / (LX_NOR_SECTOR_SIZE * sizeof(ULONG));
   {{else if (eq interface_type "NAND_ITF")}}
   media_{{i}}_format_cfg.total_sectors       = LX_NAND_FLASH_0_SIZE / LX_NAND_FLASH_0_SECTOR_SIZE;
   {{else}}
